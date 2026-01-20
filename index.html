@@ -1,0 +1,443 @@
+<div class="dw-wrapper">
+
+  <h2 class="dw-title">Žebříček termínovaných vkladů</h2>
+
+  <div class="dw-controls">
+    <button class="dw-tab" data-tenor="7 dnů">7 dnů</button>
+    <button class="dw-tab" data-tenor="14 dnů">14 dnů</button>
+    <button class="dw-tab" data-tenor="1 měsíc">1 měsíc</button>
+    <button class="dw-tab" data-tenor="2 měsíce">2 měsíce</button>
+    <button class="dw-tab" data-tenor="3 měsíce">3 měsíce</button>
+    <button class="dw-tab" data-tenor="6 měsíců">6 měsíců</button>
+    <button class="dw-tab" data-tenor="9 měsíců">9 měsíců</button>
+    <button class="dw-tab" data-tenor="1 rok">1 rok</button>
+    <button class="dw-tab" data-tenor="15 měsíců">15 měsíců</button>
+    <button class="dw-tab" data-tenor="18 měsíců">18 měsíců</button>
+    <button class="dw-tab" data-tenor="2 roky">2 roky</button>
+    <button class="dw-tab" data-tenor="3 roky">3 roky</button>
+    <button class="dw-tab" data-tenor="4 roky">4 roky</button>
+    <button class="dw-tab" data-tenor="58 měsíců">58 měsíců</button>
+    <button class="dw-tab" data-tenor="5 let">5 let</button>
+    <button class="dw-tab" data-tenor="10 let">10 let</button>
+    <button class="dw-tab" data-tenor="žádná lhůta">žádná lhůta</button>
+  </div>
+
+  <div class="dw-table-wrapper">
+    <table class="dw-table">
+      <thead>
+        <tr>
+          <td><p>Banka</p></td>
+          <td class="dw-sort" data-sort="Výše úrokové sazby"><p>Úroková sazba</p></td>
+          <td class="dw-sort" data-sort="Minimální výše vkladu"><p>Min. vklad</p></td>
+          <td class="dw-sort" data-sort="Maximální výše vkladu"><p>Max. vklad</p></td>
+          </tr>
+      </thead>
+      <tbody id="dw-table-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<style>
+/* --- ZÁKLADNÍ STYLY --- */
+.dw-wrapper {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.dw-title {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0 0 24px 0;
+  line-height: 1.2;
+  color: #333;
+  text-align: center;
+}
+
+/* Ovládací prvky (Tabs) */
+.dw-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dw-tab {
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  color: #333;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.dw-tab.active {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+/* Tabulka */
+.dw-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dw-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 320px;
+}
+
+.dw-table thead td {
+  background: #f5f5f7;
+  border-bottom: 2px solid #000;
+  padding: 10px 8px;
+  vertical-align: bottom;
+}
+
+.dw-table thead p {
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.dw-table td {
+  border-bottom: 1px solid #eee;
+  padding: 12px 8px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.dw-table p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #111;
+}
+
+/* Řazení */
+.dw-sort { cursor: pointer; user-select: none; }
+.dw-sort::after {
+  content: ' ↕';
+  font-size: 12px;
+  margin-left: 2px;
+  opacity: 0.3;
+  font-family: system-ui, sans-serif; 
+  font-weight: normal;
+}
+.dw-sort.active-desc::after { content: ' ↓'; opacity: 1; color: #000; }
+.dw-sort.active-asc::after { content: ' ↑'; opacity: 1; color: #000; }
+
+.dw-best { font-weight: 700; color: #0f8a42; }
+.dw-table td:nth-child(2) p { color: #005a8b; font-weight: 600; }
+
+/* --- LOGA: ZÁKLADNÍ NASTAVENÍ (DESKTOP) --- */
+.dw-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 100%;
+}
+
+.dw-logo {
+  height: 24px;
+  width: auto;
+  max-width: 100px;
+  object-fit: contain;
+  display: block;
+  /* Desktop bere --scale */
+  transform: scale(var(--scale, 1));
+  transform-origin: center;
+}
+
+
+/* --- MOBILNÍ ZOBRAZENÍ (max 600px) --- */
+@media (max-width: 600px) {
+  .dw-title { font-size: 20px; margin-bottom: 16px; }
+  .dw-controls { gap: 6px; margin-bottom: 12px; }
+  .dw-tab { padding: 6px 12px; font-size: 12px; }
+  .dw-table td, .dw-table thead td { padding: 8px 4px; }
+  .dw-table p { font-size: 13px; }
+  .dw-table thead p { font-size: 11px; text-transform: uppercase; }
+
+  /* Sloupce */
+  .dw-table td:nth-child(1) { min-width: 80px; width: 25%; }
+  .dw-table td:nth-child(2) { white-space: nowrap; }
+  .dw-table td:nth-child(3) p, 
+  .dw-table td:nth-child(4) p {
+    font-size: 11px;
+    color: #666;
+    max-width: 100px;
+    margin: 0 auto;
+  }
+  
+  /* Loga na mobilu: bere --scale-mob */
+  .dw-logo {
+    height: 20px;
+    max-width: 80px;
+    transform: scale(var(--scale-mob, 1));
+  }
+}
+
+
+/* ============================================================== */
+/* --- STYLY PRO APLIKACI (ARTICLE WEBVIEW) - SVĚTLÝ I TMAVÝ --- */
+/* ============================================================== */
+
+/* 1. UNIVERZÁLNÍ NASTAVENÍ LOG PRO APLIKACI (LIGHT I DARK) */
+/* Toto se aplikuje vždy, když je web zobrazen v aplikaci */
+
+body .article-webview .dw-logo-wrap {
+  background-color: #ffffff !important; /* Vždy bílé pozadí boxíku */
+  border-radius: 6px;
+  
+  /* PEVNÝ ROZMĚR BOXÍKU PRO VŠECHNY */
+  width: 110px !important;
+  height: 55px !important;
+  
+  padding: 4px;
+  margin: 0 auto;
+  
+  /* Stín zajistí, že boxík bude vidět i na bílém pozadí ve světlém režimu */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15); 
+  border: 1px solid rgba(0,0,0,0.05); /* Jemný okraj pro jistotu */
+  
+  /* Centrování obsahu */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+body .article-webview .dw-logo {
+   /* Reset výšky/šířky, aby se vešlo do boxu */
+   max-height: 100% !important;
+   max-width: 100% !important;
+   height: auto !important;
+   width: auto !important;
+   
+   /* Aplikace scaleDark (nyní funguje jako "scaleApp") */
+   transform: scale(var(--scale-dark, 1)) !important; 
+}
+
+
+/* 2. SPECIFIKA POUZE PRO TMAVÝ REŽIM V APLIKACI (BARVY TEXTU) */
+@media (prefers-color-scheme: dark) {
+  
+  body .article-webview .dw-wrapper { background: transparent !important; }
+  body .article-webview .dw-title { color: #f5f5f5 !important; }
+
+  /* Tabs */
+  body .article-webview .dw-tab {
+    background-color: #2c2c2e !important;
+    color: #a1a1a6 !important;
+    border: 1px solid #3a3a3c !important;
+  }
+  body .article-webview .dw-tab.active {
+    background-color: #e5e5ea !important;
+    color: #000 !important;
+    border-color: #e5e5ea !important;
+  }
+
+  /* Tabulka */
+  body .article-webview .dw-table thead td {
+    background-color: #1c1c1e !important;
+    border-bottom: 1px solid #38383a !important;
+  }
+  body .article-webview .dw-table thead p { color: #8e8e93 !important; }
+  body .article-webview .dw-table td { border-bottom: 1px solid #2c2c2e !important; }
+  body .article-webview .dw-table p { color: #d1d1d6 !important; }
+  
+  /* Barvy textů */
+  body .article-webview .dw-best { color: #4cd964 !important; }
+  body .article-webview .dw-table td:nth-child(2) p { color: #64d2ff !important; }
+  body .article-webview .dw-table td:nth-child(3) p,
+  body .article-webview .dw-table td:nth-child(4) p { color: #8e8e93 !important; }
+
+  body .article-webview .dw-sort::after { color: #8e8e93 !important; opacity: 0.5; }
+  body .article-webview .dw-sort.active-desc::after,
+  body .article-webview .dw-sort.active-asc::after { color: #fff !important; opacity: 1; }
+  
+  /* Stín v tmavém režimu může být výraznější */
+  body .article-webview .dw-logo-wrap {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    border: none;
+  }
+}
+</style>
+
+<script>
+const DEFAULT_TENOR = "2 roky";
+let data = [];
+let currentTenor = DEFAULT_TENOR;
+let currentSort = { key: "Výše úrokové sazby", dir: "desc" };
+
+/* NASTAVENÍ LOG
+   scale:       pro desktop
+   scaleMobile: pro mobilní web (světlý)
+   scaleDark:   pro tmavý režim v aplikaci (uvnitř fixního bílého rámečku 110x42px)
+                Pokud logo naráží do krajů, dejte < 1.0 (např. 0.8)
+                Pokud je logo moc malé uprostřed, dejte > 1.0 (např. 1.2)
+*/
+const LOGOS = {
+  "Trinity Bank": { 
+      src: "https://www.trinitybank.cz/image/1622/35", 
+      scale: 1.2, scaleMobile: 1.4, scaleDark: 1 
+  },
+  "Banka Creditas": { 
+      src: "https://www.font.cz/res/archive/099/012326.jpg?seek=1478511570", 
+      scale: 1.1, scaleMobile: 1.0, scaleDark: 0.9 
+  },
+  "Max Banka": { 
+      src: "https://i.fin.cz/zpravy/obrazky/48/674248/1.jpg", 
+      scale: 1.0, scaleMobile: 1.0, scaleDark: 0.9 
+  },
+  "Raiffeisenbank": { 
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Raiffeisen_Bank_2023_logo.svg/1280px-Raiffeisen_Bank_2023_logo.svg.png", 
+      scale: 1, scaleMobile: 1.2, scaleDark: 1.0 
+  },
+  "Fio banka": { 
+      src: "https://www.fio.cz/docs/web_pics/logo_P_662_C_pod_sebou.png", 
+      scale: 1.3, scaleMobile: 1.4, scaleDark: 1.7 
+  },
+  "Česká spořitelna": { 
+      src: "https://www.csas.cz/content/dam/cz/csas/www_csas_cz/obrazky/nove-logo-cs.PNG", 
+      scale: 1, scaleMobile: 1.1, scaleDark: 1.1 
+  },
+  "ČSOB": { 
+      src: "https://api22.amphi.tydeninovaci.cz/uploads/CSOB_r_stanek_02b7fde037.png", 
+      scale: 0.8, scaleMobile: 0.9, scaleDark: 1.2 
+  },
+  "J&T Banka": { 
+      src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuMQPfp8qrQ7rraJVXVA8cN9lGNeisO17lXw&s", 
+      scale: 1, scaleMobile: 1.2, scaleDark: 1.0 
+  },
+  "Moneta Money Bank": { 
+      src: "https://upload.wikimedia.org/wikipedia/commons/1/18/Logo_Moneta_Money_Bank.png", 
+      scale: 0.9, scaleMobile: 1.1, scaleDark: 1.1 
+  },
+  "UniCredit Bank": { 
+      src: "https://www.unicreditbank.cz/content/dam/cee2020-pws-cz/cz-ucb-logo/brand/UCBANK_ALONE_RGB_S.jpg", 
+      scale: 1.2, scaleMobile: 1.3, scaleDark: 1.0 
+  },
+  "Air Bank": { 
+      src: "https://www.hyponamiru.cz/app/uploads/2023/05/air_bank_logo.png", 
+      scale: 1, scaleMobile: 1.1, scaleDark: 1 
+  },
+  "Komerční banka": { 
+      src: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Komer%C4%8Dn%C3%AD_banka_logo.svg", 
+      scale: 0.6, scaleMobile: 0.9, scaleDark: 0.7 
+  },
+  "Oberbank": { 
+      src: "https://oberbank.jobs.cz/assets/components/share-icons/images/logo-share-1200x630.jpg?av=7ea10072387d674c", 
+      scale: 1.2, scaleMobile: 1.3, scaleDark: 1.1 
+  }
+};
+
+const tbody = document.getElementById("dw-table-body");
+const tabs = document.querySelectorAll(".dw-tab");
+const sortHeaders = document.querySelectorAll(".dw-sort");
+
+function rateNum(r) {
+  return parseFloat(r.replace(",", ".").replace("%", ""));
+}
+
+function moneyNum(v) {
+  if (!v) return 0;
+  const text = v.toString().toLowerCase();
+  if (text.includes("1 milion")) return 1000000;
+  return parseFloat(text.replace(/\s|kč|czk/g, "")) || 0;
+}
+
+function sortRows(rows) {
+  const { key, dir } = currentSort;
+  return rows.sort((a, b) => {
+    let va, vb;
+    if (key === "Výše úrokové sazby") {
+      va = rateNum(a[key]);
+      vb = rateNum(b[key]);
+    } else {
+      va = moneyNum(a[key]);
+      vb = moneyNum(b[key]);
+    }
+    return dir === "asc" ? va - vb : vb - va;
+  });
+}
+
+function renderTable(tenor) {
+  tbody.innerHTML = "";
+
+  let rows = data.filter(d => d["Délka tenoru"] === tenor);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><p style="color:#999">Pro tento tenor nejsou data.</p></td></tr>`;
+    return;
+  }
+
+  rows = sortRows(rows);
+  const maxRate = Math.max(...rows.map(r => rateNum(r["Výše úrokové sazby"])));
+
+  rows.forEach(r => {
+    const best = rateNum(r["Výše úrokové sazby"]) === maxRate;
+    const logo = LOGOS[r.Banka];
+
+    const styleVars = logo 
+      ? `style="--scale: ${logo.scale}; --scale-mob: ${logo.scaleMobile || 1}; --scale-dark: ${logo.scaleDark || 1}"` 
+      : "";
+
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td><div class="dw-logo-wrap">
+          ${logo ? `<img src="${logo.src}" class="dw-logo" ${styleVars} loading="lazy">` : `<p>${r.Banka}</p>`}
+        </div></td>
+        <td><p class="${best ? "dw-best" : ""}">${r["Výše úrokové sazby"]}</p></td>
+        <td><p>${r["Minimální výše vkladu"] || "—"}</p></td>
+        <td><p>${r["Maximální výše vkladu"] || "—"}</p></td>
+      </tr>
+    `);
+  });
+}
+
+/* TENOR SWITCH */
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    tabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentTenor = tab.dataset.tenor;
+    renderTable(currentTenor);
+  });
+});
+
+/* SORTING */
+sortHeaders.forEach(h => {
+  h.addEventListener("click", () => {
+    const key = h.dataset.sort;
+    currentSort.dir = currentSort.key === key && currentSort.dir === "desc" ? "asc" : "desc";
+    currentSort.key = key;
+
+    sortHeaders.forEach(x => x.classList.remove("active-asc", "active-desc"));
+    h.classList.add(currentSort.dir === "desc" ? "active-desc" : "active-asc");
+
+    renderTable(currentTenor);
+  });
+});
+
+/* LOAD DATA */
+fetch("https://raw.githubusercontent.com/bi-cnc/terminovane-vklady/refs/heads/main/terminovane-vklady.json")
+  .then(r => r.json())
+  .then(json => {
+    data = json;
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.tenor === DEFAULT_TENOR));
+    document.querySelector('[data-sort="Výše úrokové sazby"]').classList.add("active-desc");
+    renderTable(DEFAULT_TENOR);
+  });
+</script>
